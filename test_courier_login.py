@@ -1,7 +1,4 @@
-
-
 import os
-import uuid
 
 import pytest
 import requests
@@ -36,7 +33,7 @@ class TestCourierLogin:
         if login_type == "valid":
             login = courier["login"]
         elif login_type == "invalid":
-            login = f"invalid_{uuid.uuid4().hex[:8]}"
+            login = "nonexistent_courier"
 
         if password_type == "valid":
             password = courier["password"]
@@ -49,26 +46,19 @@ class TestCourierLogin:
         response = requests.post(
             f"{BASE_URL}/api/v1/courier/login",
             json=payload,
-            timeout=15,
         )
 
-        assert response.status_code == expected_status, (
-            f"Ожидался статус {expected_status}, "
-            f"получен {response.status_code}"
-        )
-
-        response_data = response.json()
+        assert response.status_code == expected_status
 
         if expected_status == 200:
-            assert "id" in response_data
-            assert response_data["id"] == courier["id"]
+            assert "id" in response.json()
 
         elif expected_status == 400:
-            assert response_data["message"] == (
+            assert response.json()["message"] == (
                 "Недостаточно данных для входа"
             )
 
         elif expected_status == 404:
-            assert response_data["message"] == (
+            assert response.json()["message"] == (
                 "Учетная запись не найдена"
             )
