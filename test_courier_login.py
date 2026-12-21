@@ -1,4 +1,5 @@
 
+
 import os
 import uuid
 
@@ -29,32 +30,33 @@ class TestCourierLogin:
         password_type,
         expected_status,
     ):
-        # Подготавливаем данные для авторизации
-        payload = {}
+        login = None
+        password = None
 
         if login_type == "valid":
-            payload["login"] = courier["login"]
+            login = courier["login"]
         elif login_type == "invalid":
-            payload["login"] = f"invalid_{uuid.uuid4().hex[:8]}"
+            login = f"invalid_{uuid.uuid4().hex[:8]}"
 
         if password_type == "valid":
-            payload["password"] = courier["password"]
+            password = courier["password"]
 
-        # Отправляем запрос авторизации
+        payload = {
+            "login": login,
+            "password": password,
+        }
+
         response = requests.post(
             f"{BASE_URL}/api/v1/courier/login",
             json=payload,
             timeout=15,
         )
 
-        # Проверяем статус-код
         assert response.status_code == expected_status, (
             f"Ожидался статус {expected_status}, "
-            f"получен {response.status_code}. "
-            f"Ответ: {response.text}"
+            f"получен {response.status_code}"
         )
 
-        # Проверяем тело ответа
         response_data = response.json()
 
         if expected_status == 200:
@@ -70,4 +72,3 @@ class TestCourierLogin:
             assert response_data["message"] == (
                 "Учетная запись не найдена"
             )
-
