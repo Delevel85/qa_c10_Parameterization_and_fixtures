@@ -14,6 +14,10 @@ class TestCourierLogin:
     @pytest.mark.parametrize(
         "login_type, password_type, expected_status",
         [
+            # TODO: добавьте минимум 3 набора данных.
+            # Должны быть позитивные и негативные сценарии.
+            #
+            # Например:
             ("valid", "valid", 200),
             ("missing", "valid", 400),
             ("valid", "missing", 400),
@@ -27,38 +31,42 @@ class TestCourierLogin:
         password_type,
         expected_status,
     ):
-        login = None
-        password = None
+        # TODO: подготовьте login и password для каждого сценария.
+        #
+        # Для позитивного сценария используйте данные
+        # созданного фикстурой курьера.
+        #
+        # Для негативных сценариев сформируйте необходимые
+        # некорректные или отсутствующие данные.
 
-        if login_type == "valid":
-            login = courier["login"]
+        login = courier["login"]
+        password = courier["password"]
+
+        if login_type == "missing":
+            login = ""
         elif login_type == "invalid":
-            login = "nonexistent_courier"
+            login = "wrong_login"
 
-        if password_type == "valid":
-            password = courier["password"]
+        if password_type == "missing":
+            password = ""
 
         payload = {
             "login": login,
             "password": password,
         }
 
+        # TODO: отправьте POST /api/v1/courier/login.
         response = requests.post(
             f"{BASE_URL}/api/v1/courier/login",
             json=payload,
         )
 
+        # TODO: проверьте ожидаемый статус ответа.
         assert response.status_code == expected_status
 
         if expected_status == 200:
             assert "id" in response.json()
-
         elif expected_status == 400:
-            assert response.json()["message"] == (
-                "Недостаточно данных для входа"
-            )
-
+            assert response.json()["message"] == "Недостаточно данных для входа"
         elif expected_status == 404:
-            assert response.json()["message"] == (
-                "Учетная запись не найдена"
-            )
+            assert response.json()["message"] == "Учетная запись не найдена"
