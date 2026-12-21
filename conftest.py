@@ -1,3 +1,4 @@
+
 import os
 import uuid
 
@@ -12,9 +13,8 @@ BASE_URL = os.getenv("BASE_URL")
 
 @pytest.fixture
 def courier():
-    # TODO: сгенерируйте уникальный логин курьера.
-    # Например, используйте uuid.
-    login = f"TODO_{uuid.uuid4().hex[:8]}"
+    # Генерируем уникальный логин курьера
+    login = f"courier_{uuid.uuid4().hex[:8]}"
 
     courier_data = {
         "login": login,
@@ -22,28 +22,47 @@ def courier():
         "firstName": "Test",
     }
 
-    # TODO: создайте курьера через POST /api/v1/courier.
-    # Сохраните ответ, чтобы убедиться, что создание прошло успешно.
+    # Создаём курьера
     response = requests.post(
         f"{BASE_URL}/api/v1/courier",
         json=courier_data,
+        timeout=15,
     )
 
-    # TODO: получите id созданного курьера.
-    # Для этого используйте POST /api/v1/courier/login
-    # с login и password из courier_data.
-    #
-    # login_response = requests.post(...)
-    # courier_id = login_response.json()["id"]
+    assert response.status_code == 201, (
+        f"Не удалось создать курьера: {response.text}"
+    )
 
-    courier_id = None
+    # Авторизуемся и получаем ID курьера
+    login_response = requests.post(
+        f"{BASE_URL}/api/v1/courier/login",
+        json={
+            "login": courier_data["login"],
+            "password": courier_data["password"],
+        },
+        timeout=15,
+    )
 
-    # TODO: передайте в тест данные, необходимые для авторизации.
+    assert login_response.status_code == 200, (
+        f"Не удалось авторизовать курьера: {login_response.text}"
+    )
+
+    courier_id = login_response.json()["id"]
+
+    # Передаём данные в тест
     yield {
         "login": courier_data["login"],
         "password": courier_data["password"],
         "id": courier_id,
     }
 
-    # TODO: после завершения теста удалите созданного курьера.
-    # DELETE /api/v1/courier/{id}
+    # Удаляем курьера после завершения теста
+    delete_response = requests.delete(
+        f"{BASE_URL}/api/v1/courier/{courier_id}",
+        timeout=15,
+    )
+
+    assert delete_response.status_code == 200, (
+        f"Не удалось удалить курьера: {delete_response.text}"
+    )
+
